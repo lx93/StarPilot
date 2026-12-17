@@ -70,7 +70,7 @@ class CarState(CarStateBase):
     self.pcm_follow_distance = 0
     self.sync_dashboard_gap = False
 
-    self.acc_type = 1
+    self.acc_type = 2 if CP.carFingerprint == CAR.TOYOTA_GR_YARIS else 1
     self.pcm_acc_status = 0
     self.lkas_hud = {}
     self.gvc = 0.0

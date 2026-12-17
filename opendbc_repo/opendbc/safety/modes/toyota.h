@@ -47,6 +47,7 @@
   TOYOTA_COMMON_SECOC_TX_MSGS \
   {0x343, 0, 8, .check_relay = true}, \
   {0x183, 0, 8, .check_relay = true},  /* ACC_CONTROL_2 */ \
+  {0x411, 0, 8, .check_relay = false}, /* PCS_HUD */ \
 
 #define TOYOTA_COMMON_RX_CHECKS(lta)                                                                                                       \
   {.msg = {{ 0xaa, 0, 8, 83U, .ignore_checksum = true, .ignore_counter = true}, { 0 }, { 0 }}},      \
