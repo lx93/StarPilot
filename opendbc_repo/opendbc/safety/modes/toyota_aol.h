@@ -122,6 +122,7 @@ static bool toyota_legacy_sdsu = false;
 static bool toyota_sdsu_control = false;
 static bool toyota_aol_main = false;
 static bool toyota_aol_drive = false;
+static bool toyota_aol_manual_gear = false;
 static bool toyota_aol_doors_closed = false;
 static bool toyota_aol_belt = false;
 static bool toyota_aol_eps = false;
@@ -132,6 +133,7 @@ static void toyota_aol_reset(void) {
   toyota_sdsu_control = false;
   toyota_aol_main = false;
   toyota_aol_drive = false;
+  toyota_aol_manual_gear = false;
   toyota_aol_doors_closed = false;
   toyota_aol_belt = false;
   toyota_aol_eps = false;
@@ -155,7 +157,7 @@ static uint8_t toyota_aol_permission(void) {
   static const uint32_t source_timeout[4] = {303031U, 10000000U, 3333334U, 400000U};
   bool fresh = true;
   for (unsigned int i = 0U; i < 4U; i++) {
-    const uint32_t timeout = ((i == 1U) && toyota_aol_secoc) ? 200000U : source_timeout[i];
+    const uint32_t timeout = ((i == 1U) && toyota_aol_secoc && !toyota_aol_manual_gear) ? 200000U : source_timeout[i];
     fresh &= toyota_aol_seen[i] && (safety_get_ts_elapsed(microsecond_timer_get(), toyota_aol_ts[i]) <= timeout);
   }
   uint8_t permission = 0U;
@@ -185,7 +187,7 @@ static void toyota_aol_observe(const CANPacket_t *msg) {
     unsigned int index = 4U;
     if (msg->addr == main_addr) {
       index = 0U;
-    } else if (msg->addr == gear_addr) {
+    } else if ((msg->addr == gear_addr) || (toyota_aol_secoc && (msg->addr == 0x3BFU))) {
       index = 1U;
     } else if (msg->addr == 0x620U) {
       index = 2U;
@@ -201,9 +203,13 @@ static void toyota_aol_observe(const CANPacket_t *msg) {
     if (msg->addr == main_addr) {
       index = 0U;
       toyota_aol_main = toyota_alt_cruise ? GET_BIT(msg, 0U) : (GET_BIT(msg, 15U) && !GET_BIT(msg, 47U));
-    } else if (msg->addr == gear_addr) {
+    } else if ((msg->addr == gear_addr) || (toyota_aol_secoc && (msg->addr == 0x3BFU))) {
       index = 1U;
-      if (toyota_aol_secoc) {
+      if (toyota_aol_secoc && (msg->addr == 0x3BFU)) {
+        toyota_aol_manual_gear = true;
+        toyota_aol_drive = (msg->data[0] & 0x40U) == 0U;
+      } else if (toyota_aol_secoc) {
+        toyota_aol_manual_gear = false;
         const unsigned int gear = msg->data[5] >> 4U;
         toyota_aol_drive = (gear == 3U) || (gear == 4U);
       } else {
