@@ -324,6 +324,11 @@ class CAR(Platforms):
     CarSpecs(mass=1170, wheelbase=2.55, steerRatio=14.80, tireStiffnessFactor=0.5533),
     flags=ToyotaFlags.RADAR_ACC,
   )
+  TOYOTA_GR_YARIS = ToyotaSecOCPlatformConfig(
+    [ToyotaSecOcCarDocs("Toyota GR Yaris (Non-US only) 2020-23", min_enable_speed=MIN_ACC_SPEED)],
+    CarSpecs(mass=1280, wheelbase=2.56, steerRatio=14.86, tireStiffnessFactor=0.5533),
+    flags=ToyotaFlags.RADAR_ACC,
+  )
   TOYOTA_MIRAI = ToyotaTSS2PlatformConfig( # TSS 2.5
     [ToyotaCarDocs("Toyota Mirai 2021")],
     CarSpecs(mass=4300. * CV.LB_TO_KG, wheelbase=2.91, steerRatio=14.8, tireStiffnessFactor=0.8),
