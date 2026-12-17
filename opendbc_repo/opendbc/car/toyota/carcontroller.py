@@ -414,6 +414,8 @@ class CarController(CarControllerBase):
 
         # internal PCM gas command can get stuck unwinding from negative accel so we apply a generous rate limit
         pcm_accel_cmd = actuators.accel if filter_allowed else 0.
+        if self.CP.carFingerprint == CAR.TOYOTA_GR_YARIS:
+          pcm_accel_cmd = min(pcm_accel_cmd, 0.0)
         if (bypass_long or self.prius_longitudinal or rav4h_long or advert_long) and not long_active:
           pcm_accel_cmd = 0.
         standstill_launch = (self.corolla_launch and long_active and CS.out.standstill and not stopping and actuators.accel > 0 and
@@ -451,6 +453,8 @@ class CarController(CarControllerBase):
         a_ego_future = a_ego_blended + j_ego * future_t
 
         accel_max = max(self.params.ACCEL_MAX, min(ACCEL_MAX_TAKEOFF, actuators.accel))
+        if self.CP.carFingerprint == CAR.TOYOTA_GR_YARIS:
+          accel_max = 0.0
         self.long_pid.pos_limit = accel_max
         if long_active:
           if dom_defaults.bypass_pid(self.CP):
@@ -514,6 +518,8 @@ class CarController(CarControllerBase):
           pcm_accel_cmd = TOYOTA_AUTO_HOLD_ACCEL
           self.permit_braking = True
           self.standstill_req = CS.out.standstill or CS.out.cruiseState.standstill
+        if self.CP.carFingerprint == CAR.TOYOTA_GR_YARIS:
+          pcm_accel_cmd = min(pcm_accel_cmd, 0.0)
         main_accel_cmd = 0. if self.CP.flags & ToyotaFlags.SECOC.value else pcm_accel_cmd
         if (self.camry_se_idle_contract and CS.out.canValid and not CS.out.canTimeout and
             not CS.out.accFaulted and not CS.out.stockAeb and CS.pcm_acc_status == 0 and not CS.out.cruiseState.enabled and
