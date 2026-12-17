@@ -26,12 +26,12 @@ AOL_WORDS = frozenset((
 ))
 
 
-SECOC_TORQUE_CARS = frozenset((CAR.TOYOTA_SIENNA_4TH_GEN, CAR.TOYOTA_RAV4_PRIME, CAR.TOYOTA_YARIS))
+SECOC_TORQUE_CARS = frozenset((CAR.TOYOTA_SIENNA_4TH_GEN, CAR.TOYOTA_RAV4_PRIME, CAR.TOYOTA_YARIS, CAR.TOYOTA_GR_YARIS))
 RADAR_TORQUE_CARS = frozenset((CAR.TOYOTA_CHR_TSS2, CAR.TOYOTA_RAV4_TSS2_2022))
 
 
 def secoc_qualified(cp, *, marked_only=False):
-  radar = cp is not None and cp.carFingerprint == CAR.TOYOTA_YARIS
+  radar = cp is not None and cp.carFingerprint in (CAR.TOYOTA_YARIS, CAR.TOYOTA_GR_YARIS)
   required = ToyotaFlags.TSS2 | ToyotaFlags.NO_DSU | ToyotaFlags.SECOC | ToyotaFlags.RAISED_ACCEL_LIMIT
   if radar:
     required |= ToyotaFlags.RADAR_ACC
